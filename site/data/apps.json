@@ -4,12 +4,14 @@
     {
       "name": "Simplex4Me",
       "url": "https://simplex4me-v2.base44.app/",
-      "platform": "Base44"
+      "platform": "Base44",
+      "icon": "simplex"
     },
     {
       "name": "אתר Simplex",
       "url": "https://www.simplex3d.com/",
-      "description": "אתר החברה"
+      "description": "אתר החברה",
+      "icon": "simplex"
     }
   ],
   "folders": [
@@ -21,7 +23,8 @@
         {
           "name": "Simplex Assets",
           "url": "https://assets.simplex3d.com/login",
-          "description": "ספריית הנכסים וספר המותג"
+          "description": "ספריית הנכסים וספר המותג",
+          "icon": "simplex"
         },
         {
           "name": "Mailchimp",
@@ -45,21 +48,25 @@
             {
               "name": "Should I Fly",
               "url": "https://should-i-fly.roy-8bd.workers.dev/",
-              "description": "בדיקה אם לצאת לטיסה"
+              "description": "בדיקה אם לצאת לטיסה",
+              "icon": "icon-signpost"
             },
             {
               "name": "Simplex AutoPlan",
               "url": "https://simplex3d-autoplan.web.app/",
-              "description": "תכנון קווי טיסה"
+              "description": "תכנון קווי טיסה",
+              "icon": "icon-map-check"
             },
             {
               "name": "Simplex Ops Core",
               "url": "https://simplex-ops-core.base44.app/login",
-              "platform": "Base44"
+              "platform": "Base44",
+              "icon": "icon-settings"
             },
             {
               "name": "לוח טיסות",
-              "url": "https://filght-schedule.web.app/"
+              "url": "https://filght-schedule.web.app/",
+              "icon": "icon-stopwatch"
             },
             {
               "name": "מבצעים",
@@ -90,7 +97,8 @@
             {
               "name": "מערכת פענוח",
               "url": "https://interp.simplex3d.com/",
-              "description": "פענוח השוואתי"
+              "description": "פענוח השוואתי",
+              "icon": "icon-zoom-in"
             }
           ]
         },
@@ -145,8 +153,10 @@
           "platform": "monday"
         },
         {
-          "name": "כניסה לאתר Simplex",
-          "url": "https://www.simplex3d.com/simplexlogin/"
+          "name": "WordPress / WooCommerce",
+          "url": "https://www.simplex3d.com/simplexlogin/",
+          "description": "כניסה לניהול האתר",
+          "platform": "WordPress"
         },
         {
           "name": "PostHog",

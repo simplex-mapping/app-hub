@@ -173,18 +173,58 @@
     return HEBREW.test(ch) ? ch : ch.toUpperCase();
   }
 
+  /* App icon, from the "icon" field, else the platform's logo, else the first letter:
+     "simplex"        -> Simplex logo (our own sites)
+     "icon-..."       -> Simplex brand icon from simplex-brand/elements/mischka (our own tools)
+     "example.com"    -> that site's logo
+     "https://..."    -> any image */
+  const PLATFORM_SITES = {
+    monday: 'monday.com',
+    odoo: 'odoo.com',
+    mailchimp: 'mailchimp.com',
+    posthog: 'posthog.com',
+    priority: 'priority-software.com',
+    wordpress: 'wordpress.org',
+    woocommerce: 'woocommerce.com',
+    base44: 'base44.com',
+  };
+  const siteLogo = (site) => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=128`;
+
+  function iconFor(app) {
+    const icon = (app.icon || '').trim();
+    if (icon === 'simplex') return { kind: 'simplex', src: 'simplex-brand/logos/symbol-white.svg' };
+    if (/^icon-[a-z-]+$/.test(icon)) return { kind: 'brand', src: ICONS_DIR + icon + '.png' };
+    if (/^https?:\/\//.test(icon) || /\.(png|svg|jpe?g|webp|ico)$/i.test(icon)) return { kind: 'logo', src: icon };
+    if (/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(icon)) return { kind: 'logo', src: siteLogo(icon) };
+    const site = PLATFORM_SITES[(app.platform || '').trim().toLowerCase()];
+    return site ? { kind: 'logo', src: siteLogo(site) } : null;
+  }
+
+  function appTile(app) {
+    const letter = monogram(app);
+    const letterTile = () => h('span', { class: `app__tile app__tile--letter ${enClass(letter)}`, 'aria-hidden': 'true' }, letter);
+    const icon = iconFor(app);
+    if (!icon) return letterTile();
+    const img = h('img', { src: icon.src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+    const tile = h('span', { class: `app__tile app__tile--${icon.kind}`, 'aria-hidden': 'true' }, img);
+    img.addEventListener('error', () => tile.replaceWith(letterTile()), { once: true });
+    return tile;
+  }
+
   function appCard(app, path) {
     const desc = app.description || hostOf(app.url);
     const where = path ? (path.length ? path.map((f) => f.name).join(' / ') : 'כללי') : null;
+    // No platform tag when the name already says it (e.g. "Odoo")
+    const platform = app.platform && !app.name.toLowerCase().includes(app.platform.toLowerCase()) ? app.platform : null;
     return h('a', { class: 'app', href: app.url, target: '_blank', rel: 'noopener noreferrer', title: app.url },
-      h('span', { class: `app__tile ${enClass(monogram(app))}`, 'aria-hidden': 'true' }, monogram(app)),
+      appTile(app),
       h('span', { class: 'app__body' },
         h('span', { class: `app__name ${enClass(app.name)}`, dir: 'auto' }, app.name),
         h('span', { class: `app__desc ${enClass(desc)}`, dir: 'auto' }, desc),
         where ? h('span', { class: 'app__path' }, where) : null),
       h('span', { class: 'app__meta' },
         svg(EXT_ICON),
-        app.platform ? h('span', { class: 'app__platform' }, app.platform) : null));
+        platform ? h('span', { class: 'app__platform' }, platform) : null));
   }
 
   function folderCard(folder, chain) {

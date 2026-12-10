@@ -131,12 +131,25 @@ a { color: inherit; }
 .app:hover { border-color: var(--sx-de-york); }
 .app__tile {
   flex: none; display: grid; place-items: center;
-  width: 48px; height: 48px; border-radius: 12px;
+  width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
+}
+.app__tile img { display: block; object-fit: contain; }
+/* first letter (no icon) */
+.app__tile--letter {
   background: var(--sx-seasalt); color: var(--sx-mischka);
   font: 700 21px/1 var(--sx-font-he); transition: background .15s;
 }
-.app__tile.is-en { font-family: var(--sx-font-body); font-size: 19px; }
-.app:hover .app__tile { background: var(--sx-simplex-green); color: var(--sx-bunker); }
+.app__tile--letter.is-en { font-family: var(--sx-font-body); font-size: 19px; }
+.app:hover .app__tile--letter { background: var(--sx-simplex-green); color: var(--sx-bunker); }
+/* external platform logo (monday, Odoo, ...) */
+.app__tile--logo { background: var(--sx-bg); border: 1px solid var(--sx-border); }
+.app__tile--logo img { width: 28px; height: 28px; }
+/* our own tools: brand icon on mint */
+.app__tile--brand { background: var(--sx-simplex-green); }
+.app__tile--brand img { width: 34px; height: 34px; }
+/* our own sites: Simplex logo on Bunker */
+.app__tile--simplex { background: var(--sx-bunker); }
+.app__tile--simplex img { width: 20px; height: 24px; }
 .app__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .app__body > * { text-align: match-parent; }
 .app__desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

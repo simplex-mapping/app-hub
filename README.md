@@ -31,8 +31,20 @@ An app:
 | `name` | yes | card title |
 | `url` | yes | opens in a new tab |
 | `description` | no | line under the title (the site's address is shown when empty) |
-| `platform` | no | small tag, e.g. `monday`, `Base44`, `Odoo` |
-| `short` | no | letters in the square instead of the first letter of the name |
+| `platform` | no | small tag, e.g. `monday`, `Base44`, `Odoo` (hidden when the name already says it) |
+| `icon` | no | the square on the right, see below |
+| `short` | no | letters in the square when there is no icon (default: first letter of the name) |
+
+**Icons.** The square shows, in this order:
+1. `"icon": "simplex"` → Simplex logo on dark (our own sites: website, Simplex4Me, Assets).
+2. `"icon": "icon-map-check"` → a Simplex brand icon on mint (our own tools). Any file name from
+   `site/simplex-brand/elements/mischka/`.
+3. `"icon": "example.com"` → that site's logo; `"icon": "https://.../logo.png"` → any image.
+4. No `icon`, but `platform` is one of monday, Odoo, Mailchimp, PostHog, Priority, WordPress,
+   WooCommerce, Base44 → that platform's logo, automatically. Add more in `PLATFORM_SITES` in `site/app.js`.
+5. Otherwise the first letter of the name.
+
+Site logos are loaded from Google's favicon service when the page opens; if one can't load, the letter is shown.
 
 - **General link** (all departments): add it to `"general"`.
 - **Department link**: add it to that folder's `"apps"`.

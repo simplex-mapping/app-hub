@@ -24,9 +24,12 @@ def check_app(app, where):
     url = urlparse(str(app.get("url", "")))
     if url.scheme not in ("http", "https") or not url.netloc:
         errors.append(f"{where} / {app.get('name', '?')}: \"url\" must start with https://")
-    unknown = set(app) - {"name", "url", "description", "platform", "short"}
+    unknown = set(app) - {"name", "url", "description", "platform", "icon", "short"}
     if unknown:
         errors.append(f"{where} / {app.get('name', '?')}: unknown fields {sorted(unknown)}")
+    icon = str(app.get("icon", "")).strip()
+    if icon.startswith("icon-") and not (ICONS_DIR / f"{icon}.png").exists():
+        errors.append(f"{where} / {app.get('name', '?')}: icon \"{icon}\" not found in site/simplex-brand/elements/mischka/")
 
 
 def check_folders(folders, where):
