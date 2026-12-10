@@ -1,0 +1,352 @@
+/* Simplex App Hub: sign-in gate + folders of links read from data/apps.json */
+(() => {
+  'use strict';
+
+  const CFG = Object.assign(
+    { googleClientId: '', allowedDomain: 'simplex3d.com', sessionDays: 7, requireSignIn: true },
+    window.APP_HUB_CONFIG || {}
+  );
+  const SESSION_KEY = 'simplex-app-hub.session';
+  const ICONS_DIR = 'simplex-brand/elements/mischka/';
+  const HEBREW = /[֐-׿]/;
+  const params = new URLSearchParams(location.search);
+  const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+
+  const $ = (sel) => document.querySelector(sel);
+  let DATA = null;
+  let APPS = [];      // [{ app, path: [folder, ...] }]
+  let FOLDERS = [];   // [{ folder, chain: [folder, ...] }]
+  let session = null;
+
+  /* ---------- storage (may be unavailable) ---------- */
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } },
+    set(v) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(v)); } catch { /* ignore */ } },
+    clear() { try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ } },
+  };
+
+  /* ---------- small DOM helper ---------- */
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of children.flat()) {
+      if (c === null || c === undefined || c === false) continue;
+      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+  const svg = (markup) => {
+    const t = document.createElement('template');
+    t.innerHTML = markup.trim();
+    return t.content.firstChild;
+  };
+  const enClass = (text) => (HEBREW.test(text || '') ? '' : 'is-en');
+
+  /* ---------- sign-in ---------- */
+  function emailAllowed(email) {
+    return typeof email === 'string' && email.toLowerCase().endsWith('@' + CFG.allowedDomain.toLowerCase());
+  }
+
+  function decodeJwt(token) {
+    const part = token.split('.')[1];
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=');
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function showGate(message) {
+    $('#hub').hidden = true;
+    $('#gate').hidden = false;
+    document.title = 'כניסה · Simplex App Hub';
+    if (message) showGateError(message);
+  }
+
+  function showGateError(message) {
+    const el = $('#gate-error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function onCredential(response) {
+    let p;
+    try { p = decodeJwt(response.credential); } catch { return showGateError('הכניסה נכשלה. נסו שוב.'); }
+    const now = Date.now() / 1000;
+    const issuerOk = p.iss === 'https://accounts.google.com' || p.iss === 'accounts.google.com';
+    if (!issuerOk || p.aud !== CFG.googleClientId || !p.exp || p.exp < now - 60) {
+      return showGateError('הכניסה נכשלה. נסו שוב.');
+    }
+    if (p.hd !== CFG.allowedDomain || !emailAllowed(p.email) || p.email_verified === false) {
+      if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+      return showGateError(`החשבון ${p.email} אינו חשבון של ${CFG.allowedDomain}. היכנסו עם חשבון העבודה שלכם.`);
+    }
+    session = {
+      email: p.email,
+      givenName: p.given_name || '',
+      expires: Date.now() + CFG.sessionDays * 864e5,
+    };
+    store.set(session);
+    enterHub();
+  }
+
+  function loadGoogle() {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => {
+      google.accounts.id.initialize({
+        client_id: CFG.googleClientId,
+        callback: onCredential,
+        hd: CFG.allowedDomain,
+        auto_select: true,
+        cancel_on_tap_outside: false,
+        use_fedcm_for_prompt: true,
+      });
+      google.accounts.id.renderButton($('#gate-button'), {
+        theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'he', width: 280,
+      });
+      google.accounts.id.prompt();
+    };
+    s.onerror = () => showGateError('לא ניתן לטעון את הכניסה של Google. בדקו את החיבור לאינטרנט ורעננו את הדף.');
+    document.head.append(s);
+  }
+
+  function signOut() {
+    store.clear();
+    session = null;
+    if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+    location.hash = '';
+    location.reload();
+  }
+
+  /* ---------- data ---------- */
+  async function loadData() {
+    const res = await fetch('data/apps.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    DATA = await res.json();
+    APPS = [];
+    FOLDERS = [];
+    (DATA.general || []).forEach((app) => APPS.push({ app, path: [] }));
+    const walk = (folders, chain) => folders.forEach((f) => {
+      const c = chain.concat(f);
+      FOLDERS.push({ folder: f, chain: c });
+      (f.apps || []).forEach((app) => APPS.push({ app, path: c }));
+      walk(f.folders || [], c);
+    });
+    walk(DATA.folders || [], []);
+  }
+
+  const countApps = (f) => (f.apps || []).length + (f.folders || []).reduce((n, s) => n + countApps(s), 0);
+  const appsLabel = (n) => (n === 0 ? 'עדיין אין אפליקציות' : n === 1 ? 'אפליקציה אחת' : `${n} אפליקציות`);
+  const folderHref = (chain) => '#/' + chain.map((f) => encodeURIComponent(f.id)).join('/');
+
+  function resolve() {
+    const ids = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    const chain = [];
+    let list = DATA.folders || [];
+    for (const id of ids) {
+      const f = list.find((x) => x.id === id);
+      if (!f) break;
+      chain.push(f);
+      list = f.folders || [];
+    }
+    return chain;
+  }
+
+  /* ---------- building blocks ---------- */
+  const EXT_ICON = '<svg class="app__ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  const CRUMB_SEP = '<svg class="crumbs__sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  const CHEVRON = '<svg class="folder__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+
+  function hostOf(url) {
+    try { const u = new URL(url); return u.hostname.replace(/^www\./, ''); } catch { return url; }
+  }
+
+  function monogram(app) {
+    if (app.short) return app.short;
+    let name = (app.name || '?').trim();
+    const rest = name.replace(/^simplex\s+/i, '');
+    if (rest) name = rest;
+    const ch = Array.from(name)[0] || '?';
+    return HEBREW.test(ch) ? ch : ch.toUpperCase();
+  }
+
+  function appCard(app, path) {
+    const desc = app.description || hostOf(app.url);
+    const where = path ? (path.length ? path.map((f) => f.name).join(' / ') : 'כללי') : null;
+    return h('a', { class: 'app', href: app.url, target: '_blank', rel: 'noopener noreferrer', title: app.url },
+      h('span', { class: `app__tile ${enClass(monogram(app))}`, 'aria-hidden': 'true' }, monogram(app)),
+      h('span', { class: 'app__body' },
+        h('span', { class: `app__name ${enClass(app.name)}`, dir: 'auto' }, app.name),
+        h('span', { class: `app__desc ${enClass(desc)}`, dir: 'auto' }, desc),
+        where ? h('span', { class: 'app__path' }, where) : null),
+      h('span', { class: 'app__meta' },
+        svg(EXT_ICON),
+        app.platform ? h('span', { class: 'app__platform' }, app.platform) : null));
+  }
+
+  function folderCard(folder, chain) {
+    const n = countApps(folder);
+    const subs = folder.folders || [];
+    return h('a', { class: 'folder', href: folderHref(chain) },
+      svg(CHEVRON),
+      folder.icon ? h('img', { class: 'folder__icon', src: ICONS_DIR + folder.icon + '.png', alt: '' }) : null,
+      h('span', { class: `folder__name ${enClass(folder.name)}` }, folder.name),
+      h('span', { class: 'folder__count' }, appsLabel(n)),
+      subs.length ? h('span', { class: 'folder__subs' },
+        subs.map((s) => h('span', { class: `chip ${enClass(s.name)}` }, s.name))) : null);
+  }
+
+  function section(title, count, grid) {
+    return h('section', { class: 'section' },
+      h('h2', { class: 'section__title' }, title,
+        count !== null ? h('span', { class: 'section__count' }, count) : null),
+      grid);
+  }
+
+  function crumbs(chain) {
+    const nav = $('#crumbs');
+    nav.replaceChildren();
+    nav.hidden = !chain.length;
+    if (!chain.length) return;
+    const items = [{ name: 'ראשי', href: '#/' }].concat(chain.map((f, i) => ({ name: f.name, href: folderHref(chain.slice(0, i + 1)) })));
+    items.forEach((it, i) => {
+      if (i) nav.append(svg(CRUMB_SEP));
+      nav.append(i === items.length - 1
+        ? h('span', { class: `crumbs__current ${enClass(it.name)}`, 'aria-current': 'page' }, it.name)
+        : h('a', { href: it.href, class: enClass(it.name) }, it.name));
+    });
+  }
+
+  /* ---------- views ---------- */
+  function renderHome() {
+    const general = DATA.general || [];
+    const folders = DATA.folders || [];
+    const greeting = session && session.givenName ? `שלום, ${session.givenName}` : 'שלום';
+    document.title = 'Simplex App Hub';
+    return [
+      h('div', { class: 'intro' },
+        h('h1', {}, greeting),
+        h('p', {}, 'כל האפליקציות של Simplex במקום אחד')),
+      general.length ? section('כללי', general.length,
+        h('div', { class: 'grid grid--apps' }, general.map((a) => appCard(a)))) : null,
+      folders.length ? section('מחלקות', null,
+        h('div', { class: 'grid grid--folders' }, folders.map((f) => folderCard(f, [f])))) : null,
+    ];
+  }
+
+  function renderFolder(chain) {
+    const folder = chain[chain.length - 1];
+    const subs = folder.folders || [];
+    const apps = folder.apps || [];
+    document.title = `${folder.name} · Simplex App Hub`;
+    const out = [
+      h('div', { class: 'folder-head' },
+        folder.icon ? h('img', { src: ICONS_DIR + folder.icon + '.png', alt: '' }) : null,
+        h('div', {},
+          h('h1', { class: enClass(folder.name) }, folder.name),
+          h('p', {}, appsLabel(countApps(folder))))),
+    ];
+    if (subs.length) {
+      out.push(section('תיקיות', null,
+        h('div', { class: 'grid grid--folders' }, subs.map((s) => folderCard(s, chain.concat(s))))));
+    }
+    if (apps.length) {
+      out.push(section('אפליקציות', apps.length,
+        h('div', { class: 'grid grid--apps' }, apps.map((a) => appCard(a)))));
+    }
+    if (!subs.length && !apps.length) {
+      out.push(h('div', { class: 'empty' },
+        h('img', { class: 'empty__deco', src: ICONS_DIR + 'wireframe-cube.png', alt: '' }),
+        h('p', { class: 'empty__text' }, DATA.emptyMessage)));
+    }
+    return out;
+  }
+
+  function renderSearch(query) {
+    const q = query.trim().toLowerCase();
+    const hit = (...fields) => fields.some((s) => (s || '').toLowerCase().includes(q));
+    const folders = FOLDERS.filter(({ folder }) => hit(folder.name, folder.id));
+    const apps = APPS.filter(({ app, path }) =>
+      hit(app.name, app.description, app.platform, hostOf(app.url), ...path.map((f) => f.name)));
+    document.title = 'חיפוש · Simplex App Hub';
+    if (!folders.length && !apps.length) {
+      return [h('p', { class: 'note' }, `לא נמצאו אפליקציות עבור "${query.trim()}".`)];
+    }
+    return [
+      folders.length ? section('מחלקות', folders.length,
+        h('div', { class: 'grid grid--folders' }, folders.map(({ folder, chain }) => folderCard(folder, chain)))) : null,
+      apps.length ? section('אפליקציות', apps.length,
+        h('div', { class: 'grid grid--apps' }, apps.map(({ app, path }) => appCard(app, path)))) : null,
+    ];
+  }
+
+  function render() {
+    if (!DATA) return;
+    const query = $('#search').value;
+    const chain = resolve();
+    crumbs(query.trim() ? [] : chain);
+    const view = $('#view');
+    view.replaceChildren(...(query.trim() ? renderSearch(query) : chain.length ? renderFolder(chain) : renderHome())
+      .filter(Boolean));
+  }
+
+  /* ---------- start ---------- */
+  async function enterHub() {
+    $('#gate').hidden = true;
+    $('#hub').hidden = false;
+    $('#user-email').textContent = session.email || '';
+    $('#sign-out').hidden = !session.email;
+    $('#dev-banner').hidden = !session.dev;
+    try {
+      await loadData();
+      render();
+    } catch (err) {
+      $('#view').replaceChildren(h('p', { class: 'note' }, 'לא ניתן לטעון את רשימת האפליקציות. רעננו את הדף.'));
+      console.error('apps.json:', err);
+    }
+  }
+
+  $('#sign-out').addEventListener('click', signOut);
+  window.addEventListener('hashchange', () => {
+    $('#search').value = '';
+    render();
+    window.scrollTo(0, 0);
+  });
+  $('#search').addEventListener('input', render);
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.target.value = ''; render(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== $('#search') && !$('#hub').hidden) {
+      e.preventDefault();
+      $('#search').focus();
+    }
+  });
+
+  (function boot() {
+    if (CFG.requireSignIn === false) {
+      // The server in front of the page already signs people in.
+      session = {};
+      return enterHub();
+    }
+    const saved = store.get();
+    if (saved && saved.expires > Date.now() && emailAllowed(saved.email)) {
+      session = saved;
+      return enterHub();
+    }
+    store.clear();
+    if (!CFG.googleClientId) {
+      // On this computer only (localhost), open without Google so the page can be previewed.
+      if (isLocal && !params.has('login')) {
+        session = { dev: true };
+        return enterHub();
+      }
+      return showGate('הכניסה עדיין לא הוגדרה: יש להזין Google Client ID בקובץ config.js.');
+    }
+    showGate();
+    loadGoogle();
+  })();
+})();

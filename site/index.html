@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Simplex App Hub</title>
+  <link rel="icon" type="image/svg+xml" href="simplex-brand/logos/symbol-bunker.svg">
+  <link rel="apple-touch-icon" href="simplex-brand/logos/app-icon-mischka.png">
+  <link rel="stylesheet" href="simplex-brand/tokens/simplex-tokens.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- Sign-in screen -->
+  <section id="gate" class="gate sx-dark" hidden>
+    <img class="gate__deco" src="simplex-brand/elements/simplex-green/hud-coordinates-globe.png" alt="">
+    <div class="gate__box">
+      <img class="gate__logo" src="simplex-brand/logos/stacked-white.svg" alt="Simplex 3D">
+      <h1 class="gate__title is-en">App Hub</h1>
+      <p class="gate__text">כל האפליקציות של Simplex במקום אחד.<br>הכניסה עם חשבון Google של <span class="is-en">simplex3d.com</span></p>
+      <div id="gate-button" class="gate__button"></div>
+      <p id="gate-error" class="gate__error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- Hub -->
+  <div id="hub" class="hub" hidden>
+    <header class="appbar">
+      <a class="appbar__brand" href="#/" aria-label="App Hub, עמוד ראשי">
+        <img class="appbar__logo" src="simplex-brand/logos/wide-white.svg" alt="Simplex 3D">
+        <span class="appbar__divider" aria-hidden="true"></span>
+        <span class="appbar__title is-en">App Hub</span>
+      </a>
+      <div class="appbar__user">
+        <span id="user-email" class="appbar__email is-en"></span>
+        <button id="sign-out" class="sx-btn sx-btn--outline appbar__signout" type="button">התנתקות</button>
+      </div>
+    </header>
+    <div id="dev-banner" class="dev-banner" hidden>מצב פיתוח מקומי: הכניסה עם Google כבויה במחשב הזה בלבד</div>
+
+    <main class="main">
+      <div class="toolbar">
+        <nav id="crumbs" class="crumbs" aria-label="מיקום בעמוד"></nav>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="חיפוש אפליקציה או מחלקה" autocomplete="off" aria-label="חיפוש">
+        </label>
+      </div>
+      <div id="view" aria-live="polite"></div>
+    </main>
+
+    <footer class="footer">חסרה אפליקציה? פנו לרועי ונוסיף אותה.</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

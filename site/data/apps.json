@@ -1,0 +1,172 @@
+{
+  "emptyMessage": "כרגע עוד אין לכם אפליקציה, מוזמנים לגשת לרועי עם הלינקים הרלוונטיים להוספה",
+  "general": [
+    {
+      "name": "Simplex4Me",
+      "url": "https://simplex4me-v2.base44.app/",
+      "platform": "Base44"
+    },
+    {
+      "name": "אתר Simplex",
+      "url": "https://www.simplex3d.com/",
+      "description": "אתר החברה"
+    }
+  ],
+  "folders": [
+    {
+      "id": "marketing",
+      "name": "שיווק",
+      "icon": "icon-lightbulb",
+      "apps": [
+        {
+          "name": "Simplex Assets",
+          "url": "https://assets.simplex3d.com/login",
+          "description": "ספריית הנכסים וספר המותג"
+        },
+        {
+          "name": "Mailchimp",
+          "url": "https://login.mailchimp.com/?referrer=%2F%3Fredirect_id%3Dby0n8pMQ6Q",
+          "description": "דיוור שיווקי",
+          "platform": "Mailchimp"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "name": "תפעול",
+      "icon": "icon-settings",
+      "apps": [],
+      "folders": [
+        {
+          "id": "missions",
+          "name": "מבצעים",
+          "icon": "icon-flag",
+          "apps": [
+            {
+              "name": "Should I Fly",
+              "url": "https://should-i-fly.roy-8bd.workers.dev/",
+              "description": "בדיקה אם לצאת לטיסה"
+            },
+            {
+              "name": "Simplex AutoPlan",
+              "url": "https://simplex3d-autoplan.web.app/",
+              "description": "תכנון קווי טיסה"
+            },
+            {
+              "name": "Simplex Ops Core",
+              "url": "https://simplex-ops-core.base44.app/login",
+              "platform": "Base44"
+            },
+            {
+              "name": "לוח טיסות",
+              "url": "https://filght-schedule.web.app/"
+            },
+            {
+              "name": "מבצעים",
+              "url": "https://simplexmapping.monday.com/workspaces/1187665",
+              "description": "סביבת העבודה ב-monday",
+              "platform": "monday"
+            }
+          ]
+        },
+        {
+          "id": "processing",
+          "name": "עיבוד",
+          "icon": "icon-magic-wand",
+          "apps": [
+            {
+              "name": "Projects Main Board - Archive",
+              "url": "https://simplexmapping.monday.com/boards/9936151051/",
+              "description": "לוח ב-monday",
+              "platform": "monday"
+            }
+          ]
+        },
+        {
+          "id": "interpretation",
+          "name": "פענוח",
+          "icon": "icon-zoom-in",
+          "apps": [
+            {
+              "name": "מערכת פענוח",
+              "url": "https://interp.simplex3d.com/",
+              "description": "פענוח השוואתי"
+            }
+          ]
+        },
+        {
+          "id": "it",
+          "name": "IT",
+          "icon": "icon-wrench",
+          "apps": []
+        }
+      ]
+    },
+    {
+      "id": "reals",
+      "name": "REALS",
+      "icon": "icon-map-pins",
+      "apps": [
+        {
+          "name": "REALS",
+          "url": "https://simplexmapping.monday.com/workspaces/11104848",
+          "description": "סביבת העבודה ב-monday",
+          "platform": "monday"
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "name": "פיתוח",
+      "icon": "icon-rocket",
+      "apps": [
+        {
+          "name": "פיתוח",
+          "url": "https://simplexmapping.monday.com/workspaces/2084665",
+          "description": "סביבת העבודה ב-monday",
+          "platform": "monday"
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "מכירות",
+      "icon": "icon-chat-lightning",
+      "apps": [
+        {
+          "name": "Odoo",
+          "url": "https://simplex3d.odoo.com/odoo",
+          "platform": "Odoo"
+        },
+        {
+          "name": "מכירות והזמנות",
+          "url": "https://simplexmapping.monday.com/workspaces/1187664",
+          "description": "סביבת העבודה ב-monday",
+          "platform": "monday"
+        },
+        {
+          "name": "כניסה לאתר Simplex",
+          "url": "https://www.simplex3d.com/simplexlogin/"
+        },
+        {
+          "name": "PostHog",
+          "url": "https://eu.posthog.com/login?next=/project/53036/home",
+          "description": "אנליטיקה",
+          "platform": "PostHog"
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "כספים",
+      "icon": "icon-money-book",
+      "apps": [
+        {
+          "name": "Priority",
+          "url": "https://p.priority-connect.online/webui/B6250/",
+          "platform": "Priority"
+        }
+      ]
+    }
+  ]
+}
