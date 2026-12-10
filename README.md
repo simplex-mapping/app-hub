@@ -33,6 +33,7 @@ An app:
 | `description` | no | line under the title (the site's address is shown when empty) |
 | `platform` | no | small tag, e.g. `monday`, `Base44`, `Odoo` (hidden when the name already says it) |
 | `icon` | no | the square on the right, see below |
+| `logo` | no | an app's full logo (white, transparent background) shown on dark instead of the square and the name, e.g. `"assets/logos/simplex4me.png"` |
 | `short` | no | letters in the square when there is no icon (default: first letter of the name) |
 
 **Icons.** The square shows, in this order:
@@ -41,7 +42,7 @@ An app:
    `site/simplex-brand/elements/mischka/`.
 3. `"icon": "example.com"` → that site's logo; `"icon": "https://.../logo.png"` → any image.
 4. No `icon`, but `platform` is one of monday, Odoo, Mailchimp, PostHog, Priority, WordPress,
-   WooCommerce, Base44 → that platform's logo, automatically. Add more in `PLATFORM_SITES` in `site/app.js`.
+   WooCommerce, Base44, Slack → that platform's logo, automatically. Add more in `PLATFORM_SITES` in `site/app.js`.
 5. Otherwise the first letter of the name.
 
 Site logos are loaded from Google's favicon service when the page opens; if one can't load, the letter is shown.

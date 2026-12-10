@@ -204,6 +204,16 @@ a { color: inherit; }
 .app__tile--simplex { background: var(--sx-bunker); }
 .app__tile--simplex img { width: 20px; height: 24px; }
 .app__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* full logo instead of square + name (e.g. Simplex4Me) */
+.app--logo .app__body { gap: var(--sx-space-2); }
+.app__logo {
+  align-self: flex-start; display: flex; align-items: center;
+  height: 52px; padding: 10px 16px; border-radius: 12px;
+  background: var(--sx-mischka);
+  transition: transform .35s var(--ease-spring);
+}
+.app__logo img { display: block; height: 100%; width: auto; max-width: 100%; }
+.app--logo:hover .app__logo { transform: translateY(-2px); }
 .app__body > * { text-align: match-parent; }
 .app__name {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;

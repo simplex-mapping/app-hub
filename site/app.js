@@ -187,6 +187,7 @@
     wordpress: 'wordpress.org',
     woocommerce: 'woocommerce.com',
     base44: 'base44.com',
+    slack: 'slack.com',
   };
   const siteLogo = (site) => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=128`;
 
@@ -220,16 +221,32 @@
     const where = path ? (path.length ? path.map((f) => f.name).join(' / ') : 'כללי') : null;
     // No platform tag when the name already says it (e.g. "Odoo")
     const platform = app.platform && !app.name.toLowerCase().includes(app.platform.toLowerCase()) ? app.platform : null;
+    const meta = h('span', { class: 'app__meta' },
+      svg(EXT_ICON),
+      platform ? h('span', { class: 'app__platform' }, platform) : null);
+    const descEl = h('span', { class: `app__desc ${enClass(desc)}`, dir: 'auto' }, desc);
+    const whereEl = where ? h('span', { class: 'app__path' }, where) : null;
+
+    // "logo": the app's full logo replaces the small square and the name
+    if (app.logo) {
+      const logo = h('span', { class: 'app__logo' }, h('img', { src: app.logo, alt: app.name }));
+      logo.querySelector('img').addEventListener('error', () => {
+        logo.replaceWith(h('span', { class: `app__name ${enClass(app.name)}`, dir: 'auto' }, app.name));
+      }, { once: true });
+      return h('a', { class: 'app app--logo', href: app.url, target: '_blank', rel: 'noopener noreferrer', title: app.url },
+        reticle(),
+        h('span', { class: 'app__body' }, logo, descEl, whereEl),
+        meta);
+    }
+
     return h('a', { class: 'app', href: app.url, target: '_blank', rel: 'noopener noreferrer', title: app.url },
       reticle(),
       appTile(app),
       h('span', { class: 'app__body' },
         h('span', { class: `app__name ${enClass(app.name)}`, dir: 'auto' }, app.name),
-        h('span', { class: `app__desc ${enClass(desc)}`, dir: 'auto' }, desc),
-        where ? h('span', { class: 'app__path' }, where) : null),
-      h('span', { class: 'app__meta' },
-        svg(EXT_ICON),
-        platform ? h('span', { class: 'app__platform' }, platform) : null));
+        descEl,
+        whereEl),
+      meta);
   }
 
   function folderCard(folder, chain) {

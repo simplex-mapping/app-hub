@@ -5,13 +5,19 @@
       "name": "Simplex4Me",
       "url": "https://simplex4me-v2.base44.app/",
       "platform": "Base44",
-      "icon": "simplex"
+      "logo": "assets/logos/simplex4me.png"
     },
     {
       "name": "אתר Simplex",
       "url": "https://www.simplex3d.com/",
       "description": "אתר החברה",
       "icon": "simplex"
+    },
+    {
+      "name": "Slack",
+      "url": "https://join.slack.com/t/simplex3dgroup/shared_invite/zt-4k67t8xpw-fOH1l6ZKU6d5Fek7DmJmWg",
+      "description": "הסלאק הארגוני",
+      "platform": "Slack"
     }
   ],
   "folders": [
