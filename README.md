@@ -45,6 +45,10 @@ An app:
 
 ## Sign-in setup (one time)
 
+> **Currently off** (`requireSignIn: false` in `site/config.js`): the GitHub Pages version is for
+> working on the design, and sign-in will be handled by the company server when the hub moves there.
+> The page opens for anyone with the address (search engines are asked not to index it).
+
 The page lets in only Google accounts of `simplex3d.com` (set in `site/config.js`). It needs a Google
 OAuth client ID, which is free and takes a few minutes:
 

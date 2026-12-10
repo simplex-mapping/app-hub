@@ -11,6 +11,7 @@ window.APP_HUB_CONFIG = {
   // How many days a sign-in is remembered on the same browser.
   sessionDays: 7,
 
-  // false = no sign-in screen. Only for hosting behind a server login (AWS, Cloudflare Access).
-  requireSignIn: true,
+  // false = no sign-in screen. For hosting behind a server login (AWS, Cloudflare Access).
+  // Off for now: the GitHub Pages version is for the design only; sign-in will be done by the company server.
+  requireSignIn: false,
 };
