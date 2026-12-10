@@ -12,7 +12,7 @@
   <script src="config.js"></script>
 </head>
 <body>
-  <!-- Sign-in screen -->
+  <!-- Sign-in screen (off while requireSignIn is false) -->
   <section id="gate" class="gate sx-dark" hidden>
     <img class="gate__deco" src="simplex-brand/elements/simplex-green/hud-coordinates-globe.png" alt="">
     <div class="gate__box">
@@ -26,27 +26,37 @@
 
   <!-- Hub -->
   <div id="hub" class="hub" hidden>
-    <header class="appbar">
-      <a class="appbar__brand" href="#/" aria-label="App Hub, עמוד ראשי">
-        <img class="appbar__logo" src="simplex-brand/logos/wide-white.svg" alt="Simplex 3D">
-        <span class="appbar__divider" aria-hidden="true"></span>
-        <span class="appbar__title is-en">App Hub</span>
-      </a>
-      <div class="appbar__user">
-        <span id="user-email" class="appbar__email is-en"></span>
-        <button id="sign-out" class="sx-btn sx-btn--outline appbar__signout" type="button">התנתקות</button>
+    <header id="band" class="band sx-dark">
+      <canvas id="city" class="band__city" aria-hidden="true"></canvas>
+      <div class="band__hud is-en" aria-hidden="true">
+        <span id="hud-x"></span><span id="hud-y"></span><span id="hud-cov"></span>
+      </div>
+      <div class="band__inner">
+        <div class="band__top">
+          <a class="brand" href="#/" aria-label="App Hub, עמוד ראשי">
+            <img class="brand__logo" src="simplex-brand/logos/wide-white.svg" alt="Simplex 3D">
+            <span class="brand__divider" aria-hidden="true"></span>
+            <span class="brand__title is-en">App Hub</span>
+          </a>
+          <div class="band__user">
+            <span id="user-email" class="band__email is-en"></span>
+            <button id="sign-out" class="sx-btn sx-btn--outline band__signout" type="button" hidden>התנתקות</button>
+          </div>
+        </div>
+        <div class="band__body">
+          <nav id="crumbs" class="crumbs" aria-label="מיקום בעמוד" hidden></nav>
+          <div id="band-title" class="band__title"></div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="חיפוש אפליקציה או מחלקה" autocomplete="off" aria-label="חיפוש">
+            <kbd class="search__key is-en" aria-hidden="true">/</kbd>
+          </label>
+        </div>
       </div>
     </header>
     <div id="dev-banner" class="dev-banner" hidden>מצב פיתוח מקומי: הכניסה עם Google כבויה במחשב הזה בלבד</div>
 
     <main class="main">
-      <div class="toolbar">
-        <nav id="crumbs" class="crumbs" aria-label="מיקום בעמוד"></nav>
-        <label class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="search" type="search" placeholder="חיפוש אפליקציה או מחלקה" autocomplete="off" aria-label="חיפוש">
-        </label>
-      </div>
       <div id="view" aria-live="polite"></div>
     </main>
 
@@ -54,5 +64,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="city.js"></script>
 </body>
 </html>

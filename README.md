@@ -103,7 +103,8 @@ Open http://localhost:8000. Without a client ID in `config.js`, localhost opens 
 ```
 site/index.html          page
 site/app.css             layout and look (brand tokens only, no hex colors)
-site/app.js              sign-in, folders, search
+site/app.js              folders, search, page transitions, sign-in
+site/city.js             header scene: survey flight over a wireframe city (canvas, brand colors only)
 site/config.js           Google client ID, allowed domain, session length
 site/data/apps.json      all links and folders
 site/simplex-brand/      copy of the simplex-brand tokens, logos and icons (v1.0.0) - don't edit
