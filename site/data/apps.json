@@ -122,10 +122,51 @@
       "icon": "icon-map-pins",
       "apps": [
         {
-          "name": "REALS",
+          "name": "REALS Studio",
+          "url": "https://reals.simplex3d.com/real/studio-home",
+          "description": "כלי המכירות: מפה של כל הפרויקטים, בניית Reals (מצגות מכירה אינטראקטיביות ללקוח) ושיתוף שלהם.",
+          "icon": "icon-map-pins"
+        },
+        {
+          "name": "Backoffice",
+          "url": "https://reals.simplex3d.com/backoffice/project-management",
+          "description": "ניהול התוכן של כל פרויקט: דירות, תוכניות, הדמיות, סביבה, סליידים, מדיה ומיתוג.",
+          "icon": "icon-settings"
+        },
+        {
+          "name": "Admin",
+          "url": "https://reals.simplex3d.com/authenticator/admin",
+          "description": "ניהול משתמשים, חברות והרשאות, וגם וובהוקים ל-CRM ואנליטיקה של שימוש בסטודיו.",
+          "icon": "icon-wrench"
+        },
+        {
+          "name": "Workspace של REALS",
           "url": "https://simplexmapping.monday.com/workspaces/11104848",
-          "description": "סביבת העבודה ב-monday",
+          "description": "כל הלוחות של צוות REALS במקום אחד.",
           "platform": "monday"
+        },
+        {
+          "name": "Overview",
+          "url": "https://simplexmapping.monday.com/boards/9480362740",
+          "description": "תמונת מצב של כל הפרויקטים: סטטוס, חברה, סוג פרויקט, מספר דירות ותאריכים, מהחתימה ועד המסירה.",
+          "platform": "monday"
+        },
+        {
+          "name": "Delivered",
+          "url": "https://simplexmapping.monday.com/boards/18417702923",
+          "description": "פרויקטים שנמסרו ללקוחות.",
+          "platform": "monday"
+        },
+        {
+          "name": "Pricing – Subscription",
+          "url": "https://simplexmapping.monday.com/boards/18393621515",
+          "description": "תמחור פרויקטים ומנויים.",
+          "platform": "monday"
+        },
+        {
+          "name": "גאנט",
+          "url": "https://reals-gantt-production.up.railway.app/",
+          "icon": "icon-stopwatch"
         }
       ]
     },
