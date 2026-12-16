@@ -2,7 +2,7 @@
 
 One page with links to every app the team uses at Simplex3D, for `@simplex3d.com` accounts.
 
-**Address:** https://roymi87.github.io/app-hub/
+**Address:** https://simplex-app-hub.simplex3d.com (sign in with your `@simplex3d.com` Google account)
 
 - The home page shows the general links (for every department) and a folder per department:
   שיווק, תפעול, REALS, פיתוח, מכירות, כספים.
@@ -13,9 +13,9 @@ One page with links to every app the team uses at Simplex3D, for `@simplex3d.com
 
 ## Add or change a link
 
-Everything on the page comes from **`site/data/apps.json`**. Edit it on GitHub (pencil icon) and commit;
-the page updates about a minute later. The workflow checks the file first and stops if something is wrong,
-so a typo can't publish a broken page. To check it yourself: `python tools/check_apps.py`.
+Everything on the page comes from **`site/data/apps.json`**. Edit it on a branch, open a pull request, and
+merge it; the page updates about a minute after the merge. The workflow checks the file on the pull request
+and again before publishing, so a typo can't publish a broken page. To check it yourself: `python tools/check_apps.py`.
 
 An app:
 ```json
@@ -56,40 +56,21 @@ Site logos are loaded from Google's favicon service when the page opens; if one 
   `id` is the page address: English letters, digits, `-`. `icon` is a file name (without `.png`) from
   `site/simplex-brand/elements/mischka/`. To use another official icon, copy it there from the simplex-brand package.
 
-## Sign-in setup (one time)
+## Hosting and sign-in
 
-> **Currently off** (`requireSignIn: false` in `site/config.js`): the GitHub Pages version is for
-> working on the design, and sign-in will be handled by the company server when the hub moves there.
-> The page opens for anyone with the address (search engines are asked not to index it).
+`site/` is served from the company AWS (S3 + CloudFront, Reals account), behind Google sign-in that lets in
+only `@simplex3d.com` accounts. The server checks every file, `data/apps.json` included, so nothing is
+visible before signing in. A sign-in lasts 7 days; then Google is asked again (no click when you are
+still signed in to Google). The infrastructure is the `Internal-Sites` Terraform root in
+`simplex-mapping/NextDimInfra`.
 
-The page lets in only Google accounts of `simplex3d.com` (set in `site/config.js`). It needs a Google
-OAuth client ID, which is free and takes a few minutes:
+The page's own Google sign-in (Google Identity Services in `site/app.js`) stays off with
+`requireSignIn: false` in `site/config.js`, so people sign in once, at the server.
 
-1. Open https://console.cloud.google.com with your `@simplex3d.com` account and create a project
-   (for example "Simplex App Hub").
-2. **Google Auth Platform → Branding**: app name "Simplex App Hub", support email.
-   **Audience**: user type **Internal**. With Internal, Google itself refuses anyone outside the
-   Simplex Workspace.
-3. **Clients → Create client** → type **Web application**.
-   Authorized JavaScript origins: `https://roymi87.github.io` (add `http://localhost:8000` to test locally).
-   No redirect URIs are needed.
-4. Copy the Client ID (ends with `.apps.googleusercontent.com`) into `site/config.js` →
-   `googleClientId`, and commit. A client ID is not a secret; it is fine in the repository.
-
-Until the client ID is set, the page shows "sign-in not set up yet" instead of the apps.
-A sign-in is remembered on the same browser for `sessionDays` (7 by default); "התנתקות" signs out.
-
-## Who can see it
-
-On GitHub Pages the sign-in screen keeps people out of the page, but it is checked in the browser,
-not on a server. The repository is public (needed for free GitHub Pages), so the list of links in
-`apps.json` can be read on GitHub by anyone who looks for it. Every linked app still asks for its own
-login, so the list alone gives no access.
-
-For real server-side enforcement, host `site/` behind a login: the company AWS, like
-`interp.simplex3d.com` (planned for the projects map too), or Cloudflare Pages with Cloudflare Access
-limited to `simplex3d.com`. The page moves as is; if the server already signs people in, set
-`requireSignIn: false` in `config.js` so they don't sign in twice.
+**Publishing:** `.github/workflows/deploy.yml` runs `tools/check_apps.py` on every pull request. On `main`
+it signs in to AWS without stored keys (GitHub OIDC), uploads `site/`, refreshes CloudFront, and checks that
+the address still asks for sign-in. It reads the repository variables `AWS_REGION`, `AWS_ROLE_ARN`,
+`S3_BUCKET`, `CF_DISTRIBUTION_ID` and `SITE_URL` (Terraform output `github_variables`).
 
 ## Run it on your computer
 
@@ -110,7 +91,7 @@ site/config.js           Google client ID, allowed domain, session length
 site/data/apps.json      all links and folders
 site/simplex-brand/      copy of the simplex-brand tokens, logos and icons (v1.0.0) - don't edit
 tools/check_apps.py      checks apps.json (also runs before every publish)
-.github/workflows/pages.yml   publishes site/ to GitHub Pages on every push to main
+.github/workflows/deploy.yml  checks pull requests; publishes site/ to AWS on every push to main
 ```
 
 ## Brand

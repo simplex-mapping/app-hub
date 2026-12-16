@@ -1,0 +1,58 @@
+name: Deploy App Hub
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # sign in to AWS without stored keys (role trusts this repo's main branch only)
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEPLOY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check apps.json
+        run: python3 tools/check_apps.py
+
+      - if: env.DEPLOY == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload site/ and refresh CloudFront
+        if: env.DEPLOY == 'true'
+        env:
+          BUCKET: ${{ vars.S3_BUCKET }}
+          DISTRIBUTION: ${{ vars.CF_DISTRIBUTION_ID }}
+        run: |
+          # Brand files and logos only change with a new brand version: browsers may keep them a day.
+          aws s3 sync site "s3://$BUCKET/site" --delete --exclude "*" --include "simplex-brand/*" --include "assets/*" \
+            --cache-control "public, max-age=86400"
+          aws s3 sync site "s3://$BUCKET/site" --delete --exclude "simplex-brand/*" --exclude "assets/*" \
+            --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" --query Invalidation.Id --output text
+
+      - name: Sign-in is still required
+        if: env.DEPLOY == 'true'
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          answer=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SITE_URL/data/apps.json")
+          echo "$answer"
+          case "$answer" in
+            "302 https://"*".amazoncognito.com/authorize?"*) ;;
+            *) echo "::error::$SITE_URL/data/apps.json did not redirect to sign-in"; exit 1 ;;
+          esac
