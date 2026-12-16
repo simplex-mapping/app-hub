@@ -29,14 +29,14 @@ jobs:
       - if: env.DEPLOY == 'true'
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Upload site/ and refresh CloudFront
         if: env.DEPLOY == 'true'
         env:
           BUCKET: ${{ vars.S3_BUCKET }}
-          DISTRIBUTION: ${{ vars.CF_DISTRIBUTION_ID }}
+          DISTRIBUTION: ${{ secrets.CF_DISTRIBUTION_ID }}
         run: |
           # Brand files and logos only change with a new brand version: browsers may keep them a day.
           aws s3 sync site "s3://$BUCKET/site" --delete --exclude "*" --include "simplex-brand/*" --include "assets/*" \
