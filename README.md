@@ -69,8 +69,8 @@ The page's own Google sign-in (Google Identity Services in `site/app.js`) stays 
 
 **Publishing:** `.github/workflows/deploy.yml` runs `tools/check_apps.py` on every pull request. On `main`
 it signs in to AWS without stored keys (GitHub OIDC), uploads `site/`, refreshes CloudFront, and checks that
-the address still asks for sign-in. It reads the repository secrets `AWS_ROLE_ARN` and `CF_DISTRIBUTION_ID`
-(Terraform output `github_secrets`) and the repository variables `AWS_REGION`, `S3_BUCKET` and `SITE_URL`
+the address still asks for sign-in. It reads the repository secrets `AWS_ROLE_ARN`, `S3_BUCKET` and
+`CF_DISTRIBUTION_ID` (Terraform output `github_secrets`) and the repository variables `AWS_REGION` and `SITE_URL`
 (Terraform output `github_variables`).
 
 ## Run it on your computer
